@@ -10,7 +10,7 @@ VOCALINK ACCOUNTは、公式サイトのSupabaseプロジェクトに置く共�
 
 上から順に行います。
 
-1. official-siteの `supabase/sql/vocalink_account_oauth_scope.sql` を適用する。連携先に渡るトークンで契約・財務などの管理データを読めないようにするもので、**OAuth Serverを有効にする前に必須**です。
+1. （2026-12-22 適用済み）official-siteの `supabase/sql/vocalink_account_oauth_scope.sql` を適用する。連携先に渡るトークンで契約・財務などの管理データを読めないようにするもので、**OAuth Serverを有効にする前に必須**です。
 2. Authentication → Providers → Email で「Confirm email」がオンであることを確認する。オフだと、他人のメールアドレスで登録してポータルのアカウントに入られるおそれがあります。
 3. Authentication → Emails → SMTP Settings で自前のメール送信サービスを設定する。Supabase標準のメールは送信先と件数が限られ、一般ユーザーの登録には使えません。
 4. Authentication → URL Configuration で、Site URLが `https://www.vocalink-team.com` であることを確認し、Redirect URLsに `https://www.vocalink-team.com/account.html**` を加える。
