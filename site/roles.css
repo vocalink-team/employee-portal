@@ -7,8 +7,6 @@
   width: fit-content;
   padding-block: 10px;
   cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 4px;
 }
 
 #role-options fieldset {
@@ -34,13 +32,4 @@
   min-height: 44px;
   font-weight: 400;
   cursor: pointer;
-}
-
-#role-options input {
-  width: 18px;
-  height: 18px;
-  min-height: 0;
-  margin: 0;
-  padding: 0;
-  flex: none;
 }

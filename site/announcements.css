@@ -21,7 +21,7 @@
 }
 
 #announcement-list article + article {
-  border-top: 1px solid #b99a89;
+  border-top: 1px solid var(--line);
 }
 
 #announcement-list p {
@@ -47,11 +47,4 @@
   min-height: 44px;
   align-items: center;
   gap: 8px;
-}
-
-#announcement-audience-targets input[type="checkbox"] {
-  width: 18px;
-  height: 18px;
-  min-height: 0;
-  flex: 0 0 auto;
 }

@@ -1,27 +1,31 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js; style-src 'self' 'sha256-GefGfZ30UIN7HL/JGL/d2aeI3DdhcSIF7SEssaHNrzg='; connect-src 'self' https://cmlafkiwveixvrctnnlx.supabase.co; img-src 'self' data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js; style-src 'self'; connect-src 'self' https://cmlafkiwveixvrctnnlx.supabase.co; img-src 'self' data:">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="version" content="0.1.14">
+<meta name="version" content="0.1.15">
 <meta name="robots" content="noindex, nofollow">
 <title>従業員ポータル | VOCALINK-TEAM</title>
-<link rel="stylesheet" href="vl-ui.css?v=0.1.7">
-<link rel="stylesheet" href="roles.css?v=0.1.5">
-<link rel="stylesheet" href="announcements.css?v=0.1.14">
-<link rel="stylesheet" href="owner-expenses.css?v=0.1.9">
-<style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh}.wrap{width:min(100% - 36px,860px);margin-inline:auto}header nav,.session{display:flex;align-items:center;justify-content:space-between;gap:12px}main{padding-block:12px 64px}h1{font-size:clamp(26px,5vw,40px);margin-block:0 18px}h2{font-size:22px;margin-block:0 14px}
-section+section{margin-top:32px;padding-top:26px;border-top:1px solid #b99a89}section p{margin-block:4px 14px}.account{font-size:14px;overflow-wrap:anywhere}label{display:block;font-size:14px;font-weight:650;margin-bottom:4px}
-form{display:grid;gap:14px;max-width:680px}.login-form{max-width:390px}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field{min-width:0}
-input,select,textarea,button{font:inherit;min-height:44px;padding:8px 12px;border:1px solid #b99a89}input,select,textarea{width:100%;min-width:0}textarea{resize:vertical;min-height:90px}button{cursor:pointer;border-radius:12px;background:#fffaf6;color:#251713}button[disabled]{cursor:default;opacity:.6}form button{justify-self:start;padding-inline:22px}
-#portal-status,#submit-status,#history-status{min-height:1.5em;font-size:14px;margin-block:10px}nav a,#expense-application a{color:inherit;text-underline-offset:4px}#expense-application a{display:inline-flex;align-items:center;min-height:44px}
-#history-list{list-style:none;padding:0;margin:0}#history-list li{padding-block:13px;border-bottom:1px solid #b99a89;overflow-wrap:anywhere}#history-list li:last-child{border-bottom:none}[hidden]{display:none!important}
-@media(max-width:560px){.fields{grid-template-columns:1fr}.session{align-items:flex-start}header nav{min-height:0}}
-</style><meta name="referrer" content="strict-origin-when-cross-origin"></head>
-<body class="vl-ui">
-<header><div class="wrap"><nav class="portal-header" aria-label="従業員ポータル"><a class="logo" href="./">vocalink<span>-team</span></a><small class="portal-version" aria-label="バージョン 0.1.14">v0.1.14</small></nav></div></header>
-<main class="wrap">
-<h1>従業員ポータル</h1>
+<link rel="stylesheet" href="portal.css?v=0.1.15">
+<link rel="stylesheet" href="roles.css?v=0.1.15">
+<link rel="stylesheet" href="announcements.css?v=0.1.15">
+<link rel="stylesheet" href="owner-expenses.css?v=0.1.15">
+<meta name="referrer" content="strict-origin-when-cross-origin"></head>
+<body>
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="bg-glow g1" aria-hidden="true"></div>
+<div class="bg-glow g2" aria-hidden="true"></div>
+<header class="site-header">
+<div class="wrap nav">
+<a class="brand" href="./" aria-label="VOCALINK-TEAM 従業員ポータル トップへ">
+<svg viewBox="0 0 40 40" fill="none" stroke="#2457d6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="20" cy="20" r="18.5" stroke-width="1.5"/><path d="M11 13l6 14 6-14" stroke="#0a0a0a" stroke-width="2.2"/><path d="M25 13v14h5" stroke-width="2.2"/></svg>
+<b>VOCALINK<span>-TEAM</span></b>
+</a>
+<small class="portal-version" aria-label="バージョン 0.1.15">v0.1.15</small>
+</div>
+</header>
+<main>
+<div class="eyebrow" aria-hidden="true">EMPLOYEE PORTAL</div>
+<h1>従業員ポータル<span aria-hidden="true">.</span></h1>
 <p id="portal-status" role="status">ログイン状態を確認しています。</p>
 <section id="login" hidden>
 <h2>ログイン</h2>
@@ -193,6 +197,9 @@ input,select,textarea,button{font:inherit;min-height:44px;padding:8px 12px;borde
 </section>
 </div>
 </main>
+<footer class="site-footer">
+<div class="wrap"><span>© VOCALINK-TEAM</span><a href="https://www.vocalink-team.com/">公式サイト</a></div>
+</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.js" integrity="sha384-TcHRA3zBbn+Lexh5n+Oil4guNPOS3rjNDpGRAN46u/s/mB2IZ50ceC6TYDU2yvgK" crossorigin="anonymous"></script>
 <script type="module" src="employee-portal.js?v=0.1.14"></script>
 </body></html>
