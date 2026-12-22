@@ -14,7 +14,7 @@
 }
 
 #owner-expense-list li + li {
-  border-top: 1px solid #b99a89;
+  border-top: 1px solid var(--line);
 }
 
 #owner-expense-list summary {
