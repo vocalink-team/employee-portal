@@ -1,4 +1,4 @@
-# VOCALINK-TEAM 従業員ポータル v0.1.15
+# VOCALINK-TEAM 従業員ポータル v0.1.16
 
 Ownerによるアカウント追加とパスワード再設定リンクの発行、経費申請マニュアル、申請フォーム、本人の履歴、Owner向けの経費申請一覧と承認・精算管理、社内向けお知らせと部署・ロール別公開、Ownerによるメンバーと担当ロールの管理を含みます。画面のファイルは `site/` にあります。GitHub Pagesでは `main` のルートの入口から `site/` を開きます。
 
@@ -32,6 +32,10 @@ Ownerは「社内向けお知らせ」で下書きの保存と公開ができま
 マニュアル本文は専用DBに保存し、在籍中の利用者だけが取得できます。
 
 アカウント作成には、専用Supabaseへの Edge Function `employee-create-account` のデプロイが必要です。ソースは `supabase/functions/employee-create-account/` にあります。
+
+## VOCALINK ACCOUNTでのログイン
+
+公式サイトの共通アカウントでログインできます。初期状態では無効です。[設定手順](docs/vocalink-account.md)を済ませてから有効にします。
 
 ## ローカルで開く
 

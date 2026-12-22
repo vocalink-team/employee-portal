@@ -161,6 +161,9 @@ button[type="submit"]:not([value="draft"], [value="returned"]) { border-color: t
 button[type="submit"]:not([value="draft"], [value="returned"]):hover:not(:disabled) { background: var(--accent); }
 button:disabled { opacity: .5; cursor: default; }
 form > button { justify-self: start; }
+#account-login button { width: 100%; min-height: 48px; border-color: transparent; background: var(--accent); color: #fff; }
+#account-login button:hover:not(:disabled) { background: var(--text); }
+#account-login p { margin-block: 18px; font-size: 13px; }
 .login-form > button { justify-self: stretch; min-height: 48px; }
 
 .member-actions { margin-block: 16px; }
