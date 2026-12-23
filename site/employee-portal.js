@@ -2,7 +2,8 @@ import { expenseStatusLabel, setupOwnerExpenses } from './owner-expenses.js?v=0.
 import { setupAnnouncements } from './announcements.js?v=0.1.13';
 import { setupMemberAdmin } from './member-admin.js?v=0.1.7';
 import { openPasswordSetup } from './account-setup.js?v=0.1.7';
-import { projectUrl, publishableKey } from './portal-config.js';
+import { setupAccountLogin } from './account-login.js?v=0.1.16';
+import { projectUrl, publishableKey, accountProvider, accountSignInEnabled } from './portal-config.js?v=0.1.16';
 const byId = id => document.getElementById(id);
 const status = byId('portal-status');
 const loginForm = byId('login-form');
@@ -21,7 +22,10 @@ let historyHasMore = false;
 let historyRevision = 0;
 
 if (window.supabase && projectUrl && publishableKey) {
-  const client = window.supabase.createClient(projectUrl, publishableKey);
+  // Read the sign-in result before the SDK clears it from the address bar.
+  const accountLogin = setupAccountLogin(accountProvider, accountSignInEnabled);
+  const client = window.supabase.createClient(projectUrl, publishableKey, {auth: {flowType: 'pkce'}});
+  accountLogin.connect(client, text => { status.textContent = text; });
   const admin = setupMemberAdmin(client, projectUrl, publishableKey);
   const announcements = setupAnnouncements(client);
   const ownerExpenses = setupOwnerExpenses(client, currency, () => loadHistory(memberId, historyPage));
@@ -293,7 +297,10 @@ if (window.supabase && projectUrl && publishableKey) {
       button.disabled = false;
     }
   });
-  if (!openPasswordSetup(window.supabase.createClient, projectUrl, publishableKey, refresh)) await refresh();
+  if (!openPasswordSetup(window.supabase.createClient, projectUrl, publishableKey, refresh)) {
+    await refresh();
+    if (!memberId && accountLogin.failure) status.textContent = accountLogin.failure;
+  }
 } else {
   status.textContent = projectUrl && publishableKey
     ? 'ログイン画面を読み込めませんでした。ページを再読み込みしてください。'
