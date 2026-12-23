@@ -33,7 +33,7 @@ VOCALINK ACCOUNTは、公式サイトのSupabaseプロジェクトに置く共�
    - Client ID / Client Secret：上で控えた値
    - Scopes：`openid email profile`
 3. Site URLが `https://portal.vocalink-team.com` であることを確認する。
-4. `site/portal-config.js` の `accountSignInEnabled` を `true` にして公開する。
+4. `site/portal-config.js` の `accountSignInEnabled` を `true` にして公開する（2026-12-23 切り替え済み）。
 
 ## 3. 公開前の確認
 
