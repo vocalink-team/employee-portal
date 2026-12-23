@@ -1,4 +1,5 @@
 -- 公式サイトのメンバー管理画面から、ポータルの利用可・停止を切り替えるための関数。
+-- 2026-12-23 本番適用済み（migration vocalink_members）。
 -- Edge Function「vocalink-members」のservice roleだけが呼び出せる。
 -- 担当ロールと申請履歴は変えない。Ownerは変更できない。
 -- Rollback（先にEdge Functionを止める）:
