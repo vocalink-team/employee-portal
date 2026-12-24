@@ -11,6 +11,15 @@ const official = (token: string) => createClient(
 );
 
 Deno.serve(membersHandler({
+  async officialUser(token: string) {
+    const {data, error} = await official(token).auth.getUser(token);
+    if (error || !data.user?.email) return null;
+    // The official site has just accepted this token, so its claims can be read.
+    // Tokens issued to linked services carry client_id and may not end anyone's access.
+    const part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+    const claims = JSON.parse(atob(part.padEnd(Math.ceil(part.length / 4) * 4, '=')));
+    return claims.client_id ? null : data.user.email.toLowerCase();
+  },
   async officialRole(token: string) {
     const client = official(token);
     // Asks the official site about the session itself, so a signed-out session is refused.
