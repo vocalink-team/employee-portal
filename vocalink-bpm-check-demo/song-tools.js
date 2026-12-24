@@ -11,9 +11,10 @@
   const UNKNOWN = '未確認';
   const SUFFIXES = ['オフボーカル', 'インスト', 'off vocal', 'instrumental', 'カラオケ音源', '歌ってみた用'];
 
-  // 検索先。URLの形が変わったときは、ここだけ直す
+  // 検索先。URLの形が変わったときは、ここだけ直す。
+  // mainは最初にすすめる検索語。piaproは語を足すと0件になりやすいので、曲名と作者名だけで探す(null)
   const SITES = [
-    { id: 'piapro', name: 'piapro', note: 'ボカロ曲の作者が配布するオフボーカル', withArtist: false, main: 'オフボーカル', url: (q) => `https://piapro.jp/search/?kw=${q}&contentType=audio` },
+    { id: 'piapro', name: 'piapro', note: 'ボカロ曲の作者が配布するオフボーカル', withArtist: false, main: null, url: (q) => `https://piapro.jp/search/audio/?kw=${q}` },
     { id: 'booth', name: 'BOOTH', note: '作者や制作者による有料・無料の配布', withArtist: false, main: 'オフボーカル', url: (q) => `https://booth.pm/ja/search/${q}` },
     { id: 'youtube', name: 'YouTube', note: '公式のオフボーカル、インスト動画', withArtist: true, main: 'オフボーカル 公式', url: (q) => `https://www.youtube.com/results?search_query=${q}` },
     { id: 'niconico', name: 'ニコニコ動画', note: '歌ってみた用の音源、オフボーカル配布', withArtist: false, main: 'オフボーカル', url: (q) => `https://www.nicovideo.jp/search/${q}` },
@@ -31,7 +32,7 @@
     if (!clean(title)) return [];
     return SITES.map((site) => {
       const link = (term) => ({ term, url: site.url(encodeURIComponent(term)) });
-      const main = link(joinTerm(title, site.withArtist ? artist : '', site.main));
+      const main = link(site.main ? joinTerm(title, site.withArtist ? artist : '', site.main) : joinTerm(title, artist));
       const terms = SUFFIXES.map((s) => joinTerm(title, site.withArtist ? artist : '', s));
       // 作者名を外して検索する先では、作者名で絞る検索も選べるようにする
       if (!site.withArtist && clean(artist)) terms.push(joinTerm(title, artist));

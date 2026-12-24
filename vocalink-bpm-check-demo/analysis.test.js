@@ -171,6 +171,9 @@ test('検索語のバリエーションとアーティスト名の扱い', () =>
   const google = T.buildSearchLinks({ title: ' 曲名　', artist: '作者' }).find((s) => s.id === 'google');
   assert.equal(google.main.term, '曲名 作者 オフボーカル 配布');
   assert.equal(google.main.url, `https://www.google.com/search?q=${encodeURIComponent('曲名 作者 オフボーカル 配布')}`);
+  const piapro = T.buildSearchLinks({ title: '曲名', artist: '作者' }).find((s) => s.id === 'piapro');
+  assert.equal(piapro.main.url, `https://piapro.jp/search/audio/?kw=${encodeURIComponent('曲名 作者')}`);
+  assert.equal(piapro.variants.length, 6);
   assert.deepEqual(T.buildSearchLinks({ title: '　', artist: '作者' }), []);
   assert.doesNotThrow(() => T.buildSearchLinks({ title: '壊れた文字\uD83C', artist: '' }));
 });
