@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- 音声や記録が外へ送られないよう、通信をブラウザ側でも禁止する -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<title>VOCALINK BPM CHECK（デモ版）</title>
+<meta name="description" content="曲の音声ファイルから、BPMとキーをブラウザだけで調べられます。">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<script src="analysis.js" defer></script>
+<script src="song-tools.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">本文へ移動</a>
+<canvas id="field" aria-hidden="true"></canvas>
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="bg-glow g1" aria-hidden="true"></div>
+<div class="bg-glow g2" aria-hidden="true"></div>
+
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="VOCALINK BPM CHECK 先頭へ"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="none" stroke="#2457d6" stroke-width="1.5"/><path d="M11 13l6 14 6-14" fill="none" stroke="#0a0a0a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 13v14h5" fill="none" stroke="#2457d6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b><span>VOCALINK</span> BPM CHECK</b></a>
+    <nav aria-label="メニュー">
+      <details class="site-switch">
+        <summary><svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2h4v4H2zM10 2h4v4h-4zM2 10h4v4H2zM10 10h4v4h-4z" fill="currentColor"/></svg><span>サービスサイト</span></summary>
+        <ul>
+          <li><a href="https://www.vocalink-team.com/">VOCALINK-TEAM<small>公式サイト</small></a></li>
+          <li><a href="https://siteguard.vocalink-team.com/">SiteGuard<small>Webサイトの診断</small></a></li>
+          <li><a href="https://vocal-check.vocalink-team.com/">VOCAL CHECK<small>歌唱データの確認</small></a></li>
+          <li><a href="#top" aria-current="true">VOCALINK BPM CHECK<small>曲のBPMとキーの確認</small></a></li>
+        </ul>
+      </details>
+      <a class="cta" href="#analyze">解析する</a>
+      <a class="outline" href="#records">履歴</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="wrap">
+  <div class="intro" id="top">
+    <p class="kicker"><b>BPM &amp; KEY</b> // デモ版</p>
+    <h1>曲のBPMとキーを、<span>その場で確認。</span></h1>
+    <p class="lead">音声ファイルからテンポと調を推定します。歌ってみたのキー変更や、DAWに取り込む前の確認に使えます。</p>
+  </div>
+  <noscript><p class="error">このツールを使うには、ブラウザのJavaScriptを有効にしてください。</p></noscript>
+
+  <section id="analyze" aria-labelledby="analyze-title">
+    <div class="sec-head">
+      <p class="sec-index" aria-hidden="true"><b>01</b>ANALYZE</p>
+      <div><h2 id="analyze-title" tabindex="-1">音源を調べる</h2></div>
+    </div>
+    <fieldset class="segments">
+      <legend>これから調べる音源</legend>
+      <label><input type="radio" name="role" value="original" checked><span>原曲</span></label>
+      <label><input type="radio" name="role" value="inst"><span>インスト</span></label>
+    </fieldset>
+    <div id="drop" class="drop" role="group" aria-labelledby="drop-title" aria-describedby="drop-formats">
+      <h3 id="drop-title">ここに音声ファイルをドロップ</h3>
+      <button type="button" id="pick" class="btn primary">ファイルを選ぶ</button>
+      <input type="file" id="file" hidden accept=".wav,.mp3,.m4a,.ogg,.flac,audio/wav,audio/mpeg,audio/mp4,audio/ogg,audio/flac">
+      <p id="drop-formats" class="note">WAV / MP3 / M4A / OGG / FLAC（300MBまで）</p>
+      <p class="privacy"><strong>音声ファイルはサーバーへ送信しません。</strong>解析は、お使いのブラウザの中だけで行います。</p>
+    </div>
+    <div class="samples">
+      <h3>サンプルで試す</h3>
+      <div class="actions">
+        <button type="button" class="btn" data-sample="c120">120 BPM・Cメジャー</button>
+        <button type="button" class="btn" data-sample="a90">90 BPM・Aマイナー</button>
+      </div>
+    </div>
+
+    <div id="loaded" class="card pad" hidden>
+      <h3 id="loaded-name"></h3>
+      <p id="loaded-info" class="note"></p>
+      <fieldset class="segments">
+        <legend>解析する範囲</legend>
+        <label><input type="radio" name="range" value="all" checked><span>全体</span></label>
+        <label><input type="radio" name="range" value="head"><span>冒頭60秒</span></label>
+        <label><input type="radio" name="range" value="custom"><span>秒数で指定</span></label>
+      </fieldset>
+      <p id="long-note" class="hint" hidden>10分を超える長い音源です。「冒頭60秒」での解析をおすすめします。</p>
+      <div id="custom-range" class="fields two" hidden>
+        <label>開始（秒）<input type="number" id="range-start" min="0" step="1" value="0" inputmode="decimal"></label>
+        <label>終了（秒）<input type="number" id="range-end" min="0" step="1" inputmode="decimal"></label>
+      </div>
+      <div class="actions"><button type="button" id="start" class="btn primary">この範囲を解析する</button></div>
+    </div>
+
+    <div id="working" class="working" hidden>
+      <p id="working-text"></p>
+      <progress id="progress" max="100" aria-labelledby="working-text"></progress>
+      <button type="button" id="cancel" class="btn">キャンセル</button>
+    </div>
+    <p id="status" class="status" role="status"></p>
+    <p id="error" class="error" role="alert" hidden></p>
+  </section>
+
+  <section id="result" aria-labelledby="result-title" hidden>
+    <div class="sec-head">
+      <p class="sec-index" aria-hidden="true"><b>02</b>RESULT</p>
+      <div><h2 id="result-title" tabindex="-1">判定結果</h2></div>
+    </div>
+    <fieldset id="view-switch" class="segments" hidden>
+      <legend>表示する結果</legend>
+      <label><input type="radio" name="view" value="original"><span>原曲</span></label>
+      <label><input type="radio" name="view" value="inst"><span>インスト</span></label>
+    </fieldset>
+    <p id="result-file" class="note"></p>
+
+    <div class="grid2">
+      <div class="card pad">
+        <h3 class="label">BPM</h3>
+        <p class="big" id="bpm-value"></p>
+        <p class="level" id="bpm-level"></p>
+        <h4>候補</h4>
+        <div id="bpm-list" class="choices"></div>
+        <h4>倍・半分のテンポ</h4>
+        <div id="bpm-related" class="choices"></div>
+        <p class="note">倍や半分のテンポで判定されることがあります。拍の取り方に合うものを選んでください。</p>
+      </div>
+      <div class="card pad">
+        <h3 class="label">KEY</h3>
+        <p class="big" id="key-value"></p>
+        <p class="level" id="key-level"></p>
+        <h4>候補</h4>
+        <div id="key-list" class="choices"></div>
+        <p class="note" id="key-relative"></p>
+        <p class="note" id="key-tuning"></p>
+      </div>
+    </div>
+    <p class="note">％は、挙がった候補どうしを比べた目安です。正解率ではありません。候補を押すと、下の表示とメトロノームが切り替わります。</p>
+    <p class="hint">判定は推定です。曲によっては誤判定します。最終確認は耳とDAWで行ってください。</p>
+
+    <div id="compare" class="card pad compare" hidden>
+      <h3>原曲とインストの比較</h3>
+      <div class="scroll"><table>
+        <thead><tr><th scope="col"></th><th scope="col">原曲</th><th scope="col">インスト</th><th scope="col">結果</th></tr></thead>
+        <tbody id="compare-body"></tbody>
+      </table></div>
+      <p id="compare-note" class="note"></p>
+    </div>
+
+    <div id="key-tools">
+      <div class="card pad">
+        <h3><span class="key-name"></span>のスケール</h3>
+        <div id="piano" class="piano" role="img"></div>
+        <p class="note legend"><span class="dot root"></span>ルート音<span class="dot"></span>スケールの音</p>
+        <h4>音を聴く</h4>
+        <div id="chords" class="actions"></div>
+        <p class="note" id="chord-note"></p>
+      </div>
+      <div class="card pad">
+        <h3>キー変更の早見表</h3>
+        <p class="note"><span class="key-name"></span>の曲を、カラオケやDAWで上げ下げしたときのキーです。</p>
+        <div class="scroll"><table class="transpose">
+          <thead><tr><th scope="col">変更</th><th scope="col">キー</th><th scope="col">Camelot</th></tr></thead>
+          <tbody id="transpose"></tbody>
+        </table></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tempo" aria-labelledby="tempo-title">
+    <div class="sec-head">
+      <p class="sec-index" aria-hidden="true"><b>03</b>TEMPO</p>
+      <div><h2 id="tempo-title" tabindex="-1">テンポを耳で確かめる</h2></div>
+    </div>
+    <div class="grid2">
+      <div class="card pad">
+        <h3>メトロノーム</h3>
+        <label class="bpm-input">BPM<input type="number" id="metro-bpm" min="40" max="220" step="0.1" value="120" inputmode="decimal"></label>
+        <label class="check"><input type="checkbox" id="metro-song" disabled><span>解析した音源と一緒に鳴らす<small id="metro-song-note">音源を解析すると使えます。</small></span></label>
+        <div class="actions"><button type="button" id="metro" class="btn primary" aria-pressed="false">再生</button></div>
+        <p id="metro-error" class="error" role="alert" hidden></p>
+      </div>
+      <div class="card pad">
+        <h3>タップテンポ</h3>
+        <button type="button" id="tap" class="tap"><b id="tap-value">タップ</b><span id="tap-count">曲に合わせて4回以上押してください</span></button>
+        <div class="actions">
+          <button type="button" id="tap-use" class="btn" disabled>メトロノームに使う</button>
+          <button type="button" id="tap-reset" class="btn">やり直す</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="inst" aria-labelledby="inst-title">
+    <div class="sec-head">
+      <p class="sec-index" aria-hidden="true"><b>04</b>OFF VOCAL</p>
+      <div><h2 id="inst-title" tabindex="-1">インストを探す</h2><p class="lead">曲名から、歌ってみた用のインスト（オフボーカル音源）を探す検索リンクを作ります。</p></div>
+    </div>
+    <p class="hint">インストは配布元の利用条件を確認してから使ってください。無断転載された音源の利用は避けてください。</p>
+    <div class="card pad">
+      <div class="fields two">
+        <label>曲名<input type="text" data-song="title" maxlength="200" autocomplete="off"></label>
+        <label>アーティスト名（作詞・作曲者名でも可）<input type="text" data-song="artist" maxlength="200" autocomplete="off"></label>
+      </div>
+    </div>
+    <p id="links-empty" class="empty">曲名を入力すると、ここに検索リンクが出ます。</p>
+    <ul id="links" class="links" hidden></ul>
+    <p class="note">リンクは新しいタブで開き、検索語が各サイトへ渡ります。このツールが検索結果や音源を取得することはありません。</p>
+
+    <div class="card pad">
+      <h3>見つけたインストを記録する</h3>
+      <label>インストのURL<input type="url" id="src-url" placeholder="https://" maxlength="2000" autocomplete="off" aria-describedby="src-url-error"></label>
+      <p id="src-url-error" class="error" role="alert" hidden></p>
+      <div class="fields three">
+        <label>入手先の区分<select id="src-category"><option>不明</option><option>公式配布</option><option>有料購入</option><option>カラオケ音源</option><option>自作</option></select></label>
+        <label>クレジット表記<select id="src-credit"><option>未確認</option><option>必要</option><option>不要</option></select></label>
+        <label>商用利用<select id="src-commercial"><option>未確認</option><option>可</option><option>不可</option><option>条件あり</option></select></label>
+      </div>
+      <label>利用条件メモ<textarea id="src-memo" rows="3" maxlength="1000" placeholder="空欄の場合は「未確認」と記録します"></textarea></label>
+      <p class="note">入力した内容は、次の「記録」で曲と一緒に保存されます。</p>
+    </div>
+  </section>
+
+  <section id="records" aria-labelledby="records-title">
+    <div class="sec-head">
+      <p class="sec-index" aria-hidden="true"><b>05</b>RECORD</p>
+      <div><h2 id="records-title" tabindex="-1">記録</h2><p class="lead">履歴は、このブラウザの中だけに保存します。ブラウザのデータを消すと、履歴も消えます。</p></div>
+    </div>
+    <div class="card pad">
+      <h3 id="save-title">今の内容を保存する</h3>
+      <div class="fields two">
+        <label>曲名<input type="text" data-song="title" maxlength="200" autocomplete="off"></label>
+        <label>アーティスト名<input type="text" data-song="artist" maxlength="200" autocomplete="off"></label>
+      </div>
+      <dl id="save-summary" class="dl"></dl>
+      <div class="actions">
+        <button type="button" id="save" class="btn primary">履歴に保存</button>
+        <button type="button" id="copy" class="btn">結果をコピー</button>
+        <button type="button" id="reset" class="btn">別の曲を始める</button>
+      </div>
+      <p id="save-status" class="status" role="status"></p>
+      <p id="save-error" class="error" role="alert" hidden></p>
+      <label id="copy-manual" hidden>自動でコピーできませんでした。次の文章を選択してコピーしてください。<textarea id="copy-text" rows="8" readonly></textarea></label>
+    </div>
+    <div class="history-head">
+      <h3>履歴 <span id="history-count"></span></h3>
+      <div class="actions">
+        <button type="button" id="csv" class="btn">CSVをダウンロード</button>
+        <button type="button" id="json" class="btn">JSONをダウンロード</button>
+      </div>
+    </div>
+    <p id="history-empty" class="empty">保存した曲はまだありません。</p>
+    <ul id="history" class="history"></ul>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="#top" aria-label="VOCALINK BPM CHECK 先頭へ"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="none" stroke="#2457d6" stroke-width="1.5"/><path d="M11 13l6 14 6-14" fill="none" stroke="#0a0a0a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 13v14h5" fill="none" stroke="#2457d6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b><span>VOCALINK</span> BPM CHECK</b></a>
+        <p class="footer-note">運営：VOCALINK-TEAM</p>
+        <p class="footer-note">このツールはデモ版です。</p>
+      </div>
+      <div><h2>サービス一覧</h2><ul><li><a href="https://siteguard.vocalink-team.com/">VOCALINK SiteGuard</a></li><li><a href="https://vocal-check.vocalink-team.com/">VOCALINK VOCAL CHECK</a></li></ul></div>
+      <div><h2>規約・ポリシー</h2><ul><li><a href="https://www.vocalink-team.com/terms.html">公式サイトの利用規約</a></li><li><a href="https://www.vocalink-team.com/privacy.html">公式サイトのプライバシーポリシー</a></li></ul></div>
+      <div><h2>お問い合わせ</h2><ul><li><a href="https://www.vocalink-team.com/request.html">お問い合わせ</a></li><li><a href="https://www.vocalink-team.com/">公式サイト</a></li></ul></div>
+    </div>
+    <div class="footer-bottom">© VOCALINK-TEAM</div>
+  </div>
+</footer>
+</body>
+</html>
